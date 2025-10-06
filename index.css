@@ -1,10 +1,8 @@
 body {
-    margin: 0;
+    max-width: 400px;
+    margin: auto;
     text-align: center;
     font-family: "Inter", sans-serif;
-    font-optical-sizing: auto;
-    font-weight: <weight>;
-    font-style: normal;
 }
 
 .header {
@@ -28,7 +26,12 @@ body {
     border: 1px solid #B295FF;
     border-radius: 5px;
     width: 60px;
-    box-sizing: content-box;
+    
+    /* Use border-box so padding/border are included in width calculations */
+    box-sizing: border-box;
+    /* Never grow wider than its container (body) */
+    max-width: 100%;
+    min-width: 60px;
     height: 40px;
     font-style: normal;
     font-weight: bolder;

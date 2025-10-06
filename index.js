@@ -31,25 +31,40 @@ btnEl.addEventListener('click',function convert(num) {
 // Add this function to resize the input field based on content
 function resizeInput() {
     const input = document.getElementById("input-el");
-    
+
+    // Ensure box-sizing so padding/border don't cause overflow
+    input.style.boxSizing = "border-box";
+
     // Reset to default width to measure properly
     input.style.width = "60px";
-    
-    // Create a temporary span to measure text width
+
+    // Create a temporary span to measure text width. Use computed font styles
+    // so the measurement matches the input's rendered size.
     const span = document.createElement("span");
     span.style.visibility = "hidden";
     span.style.position = "absolute";
-    span.style.fontSize = "35px"; // Match input font size
-    span.style.fontWeight = "bolder"; // Match input font weight
-    span.style.fontFamily = getComputedStyle(input).fontFamily;
+    span.style.whiteSpace = "pre";
+    const inputStyles = getComputedStyle(input);
+    span.style.fontSize = inputStyles.fontSize;
+    span.style.fontWeight = inputStyles.fontWeight;
+    span.style.fontFamily = inputStyles.fontFamily;
     span.textContent = input.value || "0";
-    
+
     document.body.appendChild(span);
-    
-    // Calculate new width (add padding for better appearance)
-    const newWidth = Math.max(60, span.offsetWidth + 20);
-    input.style.width = newWidth + "px";
-    
+
+    // Desired width based on content (+padding buffer)
+    const contentWidth = Math.max(60, span.offsetWidth + 20);
+
+    // Find available width in the input's offset parent (falls back to body)
+    const container = input.offsetParent || document.body;
+    // Leave a small buffer so the input doesn't touch the container edge
+    const buffer = 20;
+    const maxAllowed = Math.max(60, container.clientWidth - buffer);
+
+    // Final width is clamped between minimum and available space
+    const finalWidth = Math.min(contentWidth, maxAllowed);
+    input.style.width = finalWidth + "px";
+
     document.body.removeChild(span);
 }
 
